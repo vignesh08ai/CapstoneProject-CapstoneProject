@@ -37,7 +37,7 @@
 
 The home page currently displays fictional demo match data. It is explicitly labeled as simulated and is not connected to a live cricket provider.
 
-The demo also includes `/profiles`, `/rankings`, `/news`, and `/alerts`. Profile search and page filters run locally in the browser. Alert preferences are session-only and do not send notifications or require an account.
+The demo also includes `/series`, `/profiles`, `/rankings`, `/news`, and `/alerts`. Series pages calculate standings and Net Run Rate from fictional completed results. Profile search and page filters run locally in the browser. Alert preferences are session-only and do not send notifications or require an account.
 
 ## Validation
 

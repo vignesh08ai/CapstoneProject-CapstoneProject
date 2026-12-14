@@ -33,6 +33,7 @@ This foundation deliberately excludes provider ingestion and account/payment/liv
 - Added `apps/web/package.json`, `tsconfig.json`, `next-env.d.ts`, `app/layout.tsx`, and `app/page.tsx`.
 - Added `apps/web/app/globals.css` and a responsive, clearly labeled demo dashboard with fictional scores, commentary, and fixtures.
 - Added `/profiles`, `/rankings`, `/news`, and `/alerts` demo routes with profile search, rankings filters, news categories, and session-only alert controls.
+- Added `/series` and individual demo series routes with fixture lists, squads, standings, and computed Net Run Rate.
 - Added shared site navigation in `apps/web/app/components/demo-shell.tsx`.
 - Added `scripts/verify.ps1` and the `verify` package script.
 
@@ -77,6 +78,7 @@ Additional evidence:
 - [ ] PostgreSQL, Redis, and Redpanda configuration is acceptable for local development
 - [ ] Prisma schema and migration are consistent
 - [ ] Unit and integration tests cover success and degraded/Not Found behavior
+- [ ] Series fixtures, squads, points, and NRR calculation behavior are reviewed
 - [ ] CI migration, lint, build, and test steps execute successfully
 - [ ] `.env` and private secrets are not committed
 - [ ] CORS and production-origin configuration are planned before deployment

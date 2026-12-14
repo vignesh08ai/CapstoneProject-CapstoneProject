@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 const navigation = [
   { href: "/", label: "Scores" },
+  { href: "/series", label: "Series" },
   { href: "/profiles", label: "Profiles" },
   { href: "/rankings", label: "Rankings & records" },
   { href: "/news", label: "News" },
@@ -24,7 +25,7 @@ export default function DemoShell({ children }: { children: ReactNode }) {
         <span className="demo-pulse" aria-hidden="true" />
         <div>
           <strong>DEMO MODE · SIMULATED DATA</strong>
-          <p>Fictional players, scores, rankings, articles, and preferences — not live data or active notifications.</p>
+          <p>Fictional players, scores, series, rankings, articles, and preferences — not live data or active notifications.</p>
         </div>
       </section>
 
