@@ -1,10 +1,12 @@
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { PrismaClient } from "@prisma/client";
 import Redis from "ioredis";
 import { Kafka } from "kafkajs";
 
 export const REDIS_CLIENT = "REDIS_CLIENT";
 export const KAFKA_CLIENT = "KAFKA_CLIENT";
+export const PRISMA_CLIENT = "PRISMA_CLIENT";
 
 @Module({
   providers: [
@@ -23,8 +25,12 @@ export const KAFKA_CLIENT = "KAFKA_CLIENT";
           brokers: (config.get<string>("KAFKA_BROKER") ?? "localhost:9092").split(","),
         }),
     },
+    {
+      provide: PRISMA_CLIENT,
+      useFactory: () => new PrismaClient(),
+    },
   ],
-  exports: [REDIS_CLIENT, KAFKA_CLIENT],
+  exports: [REDIS_CLIENT, KAFKA_CLIENT, PRISMA_CLIENT],
 })
 export class InfrastructureModule {}
 
