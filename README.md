@@ -20,19 +20,13 @@
    npm install
    ```
 
-4. Generate the Prisma client:
-
-   ```powershell
-   npm exec -w apps/api prisma generate
-   ```
-
-5. Apply the database migration:
+4. Apply the database migration:
 
    ```powershell
    npm run prisma:migrate
    ```
 
-6. Start the applications:
+5. Start the applications:
 
    ```powershell
    npm run dev

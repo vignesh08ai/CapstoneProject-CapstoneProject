@@ -17,6 +17,7 @@
 
 - Added separate internal and external Redpanda Kafka listeners.
 - Changed readiness to validate PostgreSQL, Redis, and Kafka.
+- Generate Prisma Client automatically during API workspace installation so local API startup does not fail.
 - Replaced unavailable lint commands with TypeScript non-emit checks.
 - Updated setup documentation for Prisma migration deployment.
 

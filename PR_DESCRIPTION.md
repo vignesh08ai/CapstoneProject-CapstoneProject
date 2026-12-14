@@ -22,6 +22,7 @@ This foundation deliberately excludes provider ingestion and account/payment/liv
 - Added `docker-compose.yml` for PostgreSQL 17, Redis 7, and Redpanda with local/external broker listeners.
 - Added `.github/workflows/ci.yml` for PostgreSQL-backed migration, lint, build, and test validation.
 - Added `apps/api/package.json`, `tsconfig.json`, `tsconfig.build.json`, and `jest.config.js`.
+- Added API workspace postinstall generation for Prisma Client.
 - Added `apps/api/src/main.ts`, `app.module.ts`, `app.controller.ts`, and `infrastructure/infrastructure.module.ts`.
 - Added Prisma schema and migration:
   - `apps/api/prisma/schema.prisma`
