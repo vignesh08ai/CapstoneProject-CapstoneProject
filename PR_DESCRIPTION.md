@@ -32,6 +32,8 @@ This foundation deliberately excludes provider ingestion and account/payment/liv
 - Added HTTP integration coverage in `apps/api/test/app.integration.spec.ts`.
 - Added `apps/web/package.json`, `tsconfig.json`, `next-env.d.ts`, `app/layout.tsx`, and `app/page.tsx`.
 - Added `apps/web/app/globals.css` and a responsive, clearly labeled demo dashboard with fictional scores, commentary, and fixtures.
+- Added `/profiles`, `/rankings`, `/news`, and `/alerts` demo routes with profile search, rankings filters, news categories, and session-only alert controls.
+- Added shared site navigation in `apps/web/app/components/demo-shell.tsx`.
 - Added `scripts/verify.ps1` and the `verify` package script.
 
 ## Test Evidence

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added demo views for searchable player/team profiles, filtered player/team rankings and records, categorized editorial articles, and customizable session-only alert preferences.
 - Added a responsive demo dashboard with fictional match scores, fixtures, and commentary, clearly labeled as simulated rather than live.
 - Requirements, architecture, design review, implementation plan, peer code review, and verification report documents.
 - Next.js React web application shell.

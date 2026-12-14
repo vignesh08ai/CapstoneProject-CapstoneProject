@@ -1,3 +1,5 @@
+import DemoShell from "./components/demo-shell";
+
 const demoMatch = {
   competition: "CricWorldz Demo Series · Match 4",
   venue: "Sample Cricket Ground",
@@ -25,23 +27,7 @@ const fixtures = [
 
 export default function HomePage() {
   return (
-    <main className="page-shell">
-      <header className="site-header">
-        <a className="brand" href="/" aria-label="CricWorldz home">
-          <span className="brand-mark" aria-hidden="true">C</span>
-          <span>CricWorldz</span>
-        </a>
-        <span className="header-caption">Cricket, at a glance</span>
-      </header>
-
-      <section className="demo-notice" aria-label="Demo data notice">
-        <span className="demo-pulse" aria-hidden="true" />
-        <div>
-          <strong>DEMO MODE · SIMULATED DATA</strong>
-          <p>These fictional scores and fixtures are examples only — they are not live match data.</p>
-        </div>
-      </section>
-
+    <DemoShell>
       <section className="welcome-row">
         <div>
           <p className="eyebrow">DEMO MATCH DAY</p>
@@ -150,10 +136,7 @@ export default function HomePage() {
         </aside>
       </div>
 
-      <footer className="page-footer">
-        <span>CricWorldz</span>
-        <span>Fictional demo content · Not for live score reporting</span>
-      </footer>
-    </main>
+    </DemoShell>
   );
 }
+

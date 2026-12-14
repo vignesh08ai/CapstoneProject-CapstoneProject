@@ -37,6 +37,8 @@
 
 The home page currently displays fictional demo match data. It is explicitly labeled as simulated and is not connected to a live cricket provider.
 
+The demo also includes `/profiles`, `/rankings`, `/news`, and `/alerts`. Profile search and page filters run locally in the browser. Alert preferences are session-only and do not send notifications or require an account.
+
 ## Validation
 
 ```powershell
