@@ -14,6 +14,8 @@ This architecture implements [requirements.md](./requirements.md), emphasizing:
 
 The recommended MVP is a modular monolith with separate live-ingestion and live-delivery services. This limits operational complexity while allowing the highest-throughput live path to scale independently.
 
+Agreed decisions and remaining risks are recorded in [design-review.md](./design-review.md).
+
 ## 2. Component Diagram
 
 ```mermaid
@@ -122,7 +124,7 @@ flowchart LR
 | Database | PostgreSQL | Transactions, strong consistency, indexing, JSON fields, and dependable account/match data. |
 | Cache | Redis | Low-latency snapshots, API caching, de-duplication, locks, and rate limiting. |
 | Event bus | Managed Kafka-compatible service | Durable ordering, replay, consumer isolation, and traffic-spike buffering. |
-| Search | OpenSearch or managed Elasticsearch | Text search and faceted filtering for profiles and records. |
+| Search | PostgreSQL search for the MVP; optional OpenSearch later | PostgreSQL search avoids an additional cluster until load tests demonstrate that ranking and profile search require specialized indexing. |
 | Media storage | S3-compatible object storage and CDN | Reliable image/video storage and geographically closer delivery. |
 | Identity | OIDC provider plus server-side authorization | Separates credential security from application logic and supports secure sessions. |
 | Push | Firebase Cloud Messaging and APNs | Platform-native delivery for Android and Apple users. |
@@ -131,6 +133,15 @@ flowchart LR
 | Observability | OpenTelemetry plus Prometheus/Grafana or cloud equivalents | End-to-end traces and alerts for feed health and live latency. |
 
 External provider SDKs and APIs remain behind adapter interfaces so providers can be changed without changing application domains.
+
+Technology selections are design-review decisions, not a request for parallel implementations. The initial MVP uses:
+
+- Next.js/React/TypeScript for the web application
+- NestJS/TypeScript for the modular API
+- PostgreSQL as the system of record
+- Redis for fast live snapshots and caches
+- A managed event bus for replay and decoupled fan-out
+- SSE for live delivery, with HTTP polling fallback
 
 ## 5. Data Flows
 
@@ -143,6 +154,17 @@ External provider SDKs and APIs remain behind adapter interfaces so providers ca
 5. Match consumers update PostgreSQL and Redis snapshots.
 6. Live delivery pushes the changed state to subscribed clients.
 7. The notification worker sends at most one notification for the event and preference.
+
+Live events use at-least-once delivery and idempotent consumers. Redis cache entries and published events are not the durable source of truth. PostgreSQL stores processed event identifiers and delivery state with enough retention to cover provider replay and notification retry windows.
+
+SSE events carry match ID and a monotonic match event ID. A reconnecting client sends `lastEventId`; the delivery service returns missing short-term replay events or a complete match snapshot with a new baseline. A stale/delayed indicator remains visible when catch-up cannot complete within the reconnect budget.
+
+The ingestion-to-UI latency budget is:
+
+- Provider emission to ingestion: 1 second P95
+- Ingestion to event bus: 1 second P95
+- Bus and durable persistence: 1 second P95
+- Live fan-out to UI: 2 seconds P95
 
 The system records provider, received, normalized, and delivered timestamps to measure the 5-second requirement.
 
@@ -169,6 +191,8 @@ The system records provider, received, normalized, and delivered timestamps to m
 3. Payment webhooks update renewal, cancellation, and entitlement state.
 4. API responses and ad decisions consult the server-side entitlement.
 5. Verification failure defaults the user to the Free tier.
+
+OIDC is used only for identity. A client-supplied tier is never accepted as authoritative. Notification workers read a server-committed preference version or cancellation tombstone so successful unsubscribe operations supersede stale notification snapshots.
 
 ## 6. Deployment View
 
@@ -217,9 +241,14 @@ flowchart TB
 
 Stateless web/API instances scale separately from ingestion and live delivery. Redis and PostgreSQL provide shared state. Live connection count and fan-out are monitored separately from ordinary API traffic.
 
+The application tier, managed event bus, PostgreSQL, Redis, and search fallback should be configured across at least two availability zones. The MVP recovery objectives are RPO 5 minutes and RTO 30 minutes. Backups and restore procedures require scheduled verification.
+
 ## 7. Scalability and Performance
 
 - Store and read the current live snapshot from Redis before querying PostgreSQL.
+- Use PostgreSQL for durable event de-duplication and notification delivery state.
+- Reject events older than the latest committed match event.
+- Detect sequence gaps and enter reconciliation/delayed state instead of silently filling missing balls.
 - Broadcast normalized events through Redis or the event bus.
 - Reconnect clients with the latest match snapshot or a resumable `lastEventId`.
 - Cache public schedule, profile, ranking, and editorial responses.
@@ -238,6 +267,9 @@ Stateless web/API instances scale separately from ingestion and live delivery. R
 - Use idempotent consumers and transactional updates where possible.
 - Retry provider and push failures with bounded exponential backoff.
 - Reconcile standings and match state at match completion and on scheduled intervals.
+- Verify provider replay and stale-event behavior in contract and replay tests.
+- Test notification subscribe/unsubscribe races with the delivery worker.
+- Test Redis, provider, event-bus, and database failure scenarios before production.
 - Back up PostgreSQL and object data according to agreed recovery objectives.
 
 ## 9. Security and Privacy
