@@ -103,3 +103,21 @@ The following items are intentionally outside the foundation implementation scop
 ## PR Readiness
 
 The foundation is suitable for a PR if the PR scope explicitly excludes live scoring and account/provider functionality. It should not be presented as a production-ready platform.
+
+## Checklist Evaluation
+
+| Review Area | Evaluation | Notes |
+|---|---|---|
+| Correctness | Partially meets foundation scope | The API health, liveness, web shell, infrastructure wiring, and initial schema are implemented. Live match, schedule, profile, ranking, editorial, account, alert, and subscription behavior are intentionally not implemented and remain blocked by the plan. |
+| Security | Pass for current scope; hardening required | `.env`, private environment files, dependencies, build output, and logs are excluded or not introduced in source. `.env.example` contains placeholders and local-only Compose credentials only. No user-input endpoints exist yet. CORS and infrastructure configuration still require production origin and secret validation. |
+| Error Handling | Needs more coverage | The readiness endpoint gracefully reports dependency failures and liveness remains independent. Missing-file/repository behavior is not applicable to the current foundation. API 404 behavior and user/API validation cases must be added before feature endpoints. |
+| Test Coverage | Partial | Tests cover successful readiness and liveness plus Redis readiness degradation. Missing-field, 404, and provider-failure tests will only be applicable after domain endpoints and provider adapters exist. |
+| Code Clarity | Pass | Controller, provider, health, liveness, and infrastructure names are descriptive and the current flow is easy to follow. |
+| DRY Principle | Pass for current size | Infrastructure checks are small and intentionally separate. When domain APIs are added, shared validation, error, pagination, and provider-adapter helpers should be extracted rather than duplicated. |
+| Dependency Safety | Blocked / findings remain | `npm audit --omit=dev` reports 6 vulnerabilities: 5 high and 1 moderate. Affected direct areas include Next/PostCSS and Prisma deepmerge/effect dependencies. No broad `npm audit fix --force` was applied because it proposes breaking Next and Prisma upgrades. |
+
+## Dependency and Test Notes
+
+- Direct installed versions include Next 15.5.29 and Prisma 6.19.3.
+- Known advisories require major-upgrade evaluation: Next 16.5.1 and Prisma 7.10.1 are suggested by audit, but neither upgrade was applied without compatibility testing.
+- The foundation test suite now also verifies Redis degradation through the readiness endpoint.

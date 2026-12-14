@@ -3,27 +3,36 @@ import { AppController } from "../src/app.controller";
 
 describe("AppController", () => {
   let controller: AppController;
+  const redisPing = jest.fn();
+  const postgresQuery = jest.fn();
+  const kafkaDisconnect = jest.fn();
+  const kafkaConnect = jest.fn();
 
   beforeAll(async () => {
+    redisPing.mockResolvedValue("PONG");
+    postgresQuery.mockResolvedValue([{ "?column?": 1 }]);
+    kafkaConnect.mockResolvedValue(undefined);
+    kafkaDisconnect.mockResolvedValue(undefined);
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AppController],
       providers: [
         {
           provide: "REDIS_CLIENT",
-          useValue: { ping: jest.fn().mockResolvedValue("PONG") },
+          useValue: { ping: redisPing },
         },
         {
           provide: "KAFKA_CLIENT",
           useValue: {
             admin: jest.fn().mockReturnValue({
-              connect: jest.fn().mockResolvedValue(undefined),
-              disconnect: jest.fn().mockResolvedValue(undefined),
+              connect: kafkaConnect,
+              disconnect: kafkaDisconnect,
             }),
           },
         },
         {
           provide: "PRISMA_CLIENT",
-          useValue: { $queryRaw: jest.fn().mockResolvedValue([{ "?column?": 1 }]) },
+          useValue: { $queryRaw: postgresQuery },
         },
       ],
     }).compile();
@@ -47,6 +56,23 @@ describe("AppController", () => {
     expect(controller.getLive()).toEqual({
       status: "ok",
       service: "cricworldz-api",
+    });
+  });
+
+  it("returns 503 readiness data when Redis is unavailable", async () => {
+    redisPing.mockRejectedValueOnce(new Error("Redis unavailable"));
+
+    await expect(controller.getHealth()).rejects.toMatchObject({
+      response: {
+        status: "degraded",
+        service: "cricworldz-api",
+        dependencies: {
+          postgres: "ok",
+          redis: "unavailable",
+          kafka: "ok",
+        },
+      },
+      status: 503,
     });
   });
 });
