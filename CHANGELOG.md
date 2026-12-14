@@ -1,0 +1,27 @@
+# Changelog
+
+## 2026-12-14 - CricWorldz foundation
+
+### Added
+
+- Requirements, architecture, design review, implementation plan, peer code review, and verification report documents.
+- Next.js React web application shell.
+- NestJS API health, liveness, and readiness endpoints.
+- PostgreSQL/Redis/Redpanda Docker Compose foundation.
+- Prisma match-event and notification de-duplication data model with initial migration.
+- Unit and HTTP integration tests.
+- GitHub Actions build, migration, lint, and test workflow.
+- Reusable local verification script.
+
+### Changed
+
+- Added separate internal and external Redpanda Kafka listeners.
+- Changed readiness to validate PostgreSQL, Redis, and Kafka.
+- Replaced unavailable lint commands with TypeScript non-emit checks.
+- Updated setup documentation for Prisma migration deployment.
+
+### Known
+
+- Production dependency advisories remain for Prisma/effect/deepmerge and Next/PostCSS.
+- Docker migration and live infrastructure verification require Docker in the execution environment.
+- Cricket provider, identity, payment, live delivery, notification, and feature implementation remain blocked by external decisions.
