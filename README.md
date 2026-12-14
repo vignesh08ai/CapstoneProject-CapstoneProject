@@ -48,5 +48,11 @@ npm test
 npm run build
 ```
 
+Run the complete local verification suite:
+
+```powershell
+npm run verify
+```
+
 The provider, identity, payment, notification, and live-match implementations remain blocked until their external contracts and vendor approvals are complete.
 
