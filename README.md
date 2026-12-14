@@ -35,6 +35,8 @@
 - Web: `http://localhost:3000`
 - API health: `http://localhost:4000/api/health`
 
+The home page currently displays fictional demo match data. It is explicitly labeled as simulated and is not connected to a live cricket provider.
+
 ## Validation
 
 ```powershell

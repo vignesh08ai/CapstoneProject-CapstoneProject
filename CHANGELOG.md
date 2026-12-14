@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added a responsive demo dashboard with fictional match scores, fixtures, and commentary, clearly labeled as simulated rather than live.
 - Requirements, architecture, design review, implementation plan, peer code review, and verification report documents.
 - Next.js React web application shell.
 - NestJS API health, liveness, and readiness endpoints.
