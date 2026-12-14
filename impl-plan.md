@@ -1,5 +1,18 @@
 # CricWorldz Implementation Plan
 
+## Implementation Status
+
+Foundation scaffold implementation is complete as of this plan update:
+
+- Next.js web application shell
+- NestJS API health shell
+- PostgreSQL/Redis/Redpanda Docker Compose services
+- Initial Prisma data model with match-event and notification delivery records
+- Monorepo scripts and GitHub Actions CI
+- Local environment template
+
+The foundation does not implement provider ingestion, authentication, payment entitlement, notification delivery, or live SSE because those tasks remain blocked by the external decisions recorded in `design-review.md`.
+
 ## 1. Plan Basis
 
 This plan implements [architecture.md](./architecture.md) and respects the decisions and production gates in [design-review.md](./design-review.md). It is ordered by dependencies rather than module display order.

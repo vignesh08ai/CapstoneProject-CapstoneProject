@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Match {
+  id            String   @id
+  providerId    String   @unique
+  status        String
+  latestEventId String?
+  snapshot      Json?
+  updatedAt     DateTime @updatedAt
+
+  processedEvents ProcessedEvent[]
+}
+
+model ProcessedEvent {
+  id        String   @id
+  matchId   String
+  sequence  BigInt
+  payload   Json
+  createdAt DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id])
+
+  @@unique([matchId, sequence])
+  @@index([matchId, createdAt])
+}
+
+model NotificationDelivery {
+  id               String   @id
+  eventPreferenceKey String @unique
+  status           String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
