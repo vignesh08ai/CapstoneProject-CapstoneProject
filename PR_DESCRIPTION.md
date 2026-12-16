@@ -4,13 +4,13 @@
 
 This PR establishes the verified foundation for CricWorldz from the approved requirements and architecture. It adds the monorepo application shells, infrastructure services, initial data model, CI validation, and executable verification workflow.
 
-This foundation deliberately excludes provider ingestion and account/payment/live feature behavior until the external decisions and production-readiness gates recorded in `design-review.md` are complete.
+This foundation includes frontend-only prototypes for UR-05 through UR-09 using explicitly simulated data. It deliberately excludes provider ingestion and account/payment/live service behavior until the external decisions and production-readiness gates recorded in `design-review.md` are complete.
 
 ## Changes Made
 
 - Added `requirements.md` with functional, non-functional, acceptance, scope, and validation requirements.
 - Added `architecture.md` with component/deployment diagrams, technology choices, data flows, failure modes, and requirements traceability.
-- Added `design-review.md` with 14 findings, agreed decisions, open questions, and the production gate.
+- Added `design-review.md` with 17 findings, agreed decisions, open questions, and the production gate.
 - Added `impl-plan.md` with 49 dependency-ordered tasks, blocked tasks, milestones, and parallel workstreams.
 - Added `code-review.md` with peer-review findings, checklist evaluation, and dependency observations.
 - Added `verification-report.md` with code, test, document, and environment verification results.
@@ -45,7 +45,7 @@ The latest local verification suite produced:
 Test Suites: 2 passed, 2 total
 Tests:       6 passed, 6 total
 Snapshots:   0 total
-Time:        3.117 s
+Time:        5.511 s
 
 PASS lint
 PASS tests
@@ -66,7 +66,9 @@ Additional evidence:
 - The foundation is not a complete CricWorldz product implementation.
 - Docker is unavailable in the current verification environment, so live container startup and migration deployment were not executed locally.
 - Docker migration, Redis, Redpanda, and PostgreSQL runtime readiness require environment execution.
-- No provider, identity, payment, live score, alert, editorial, profile, ranking, schedule, or subscription behavior is implemented yet.
+- No provider-backed live score, profile, ranking, schedule, series, editorial, account, subscription, or notification delivery behavior is implemented yet. Corresponding routes use fictional frontend data only.
+- Demo NRR and points are calculated from fictional completed fixtures using illustrative rules; verify official competition rules before production use.
+- Alert preferences are page-session state only and do not authenticate, persist, or send notifications.
 - Live 4G/5G P95 latency, multi-AZ deployment, restore/recovery, provider replay, and notification race tests remain blocked or pending.
 - `npm audit --omit=dev` reports 5 high and 1 moderate vulnerability; breaking Next.js/Prisma upgrades were not applied without compatibility validation.
 
@@ -79,6 +81,7 @@ Additional evidence:
 - [ ] Prisma schema and migration are consistent
 - [ ] Unit and integration tests cover success and degraded/Not Found behavior
 - [ ] Series fixtures, squads, points, and NRR calculation behavior are reviewed
+- [ ] Demo routes are not represented as production-complete or official/live data
 - [ ] CI migration, lint, build, and test steps execute successfully
 - [ ] `.env` and private secrets are not committed
 - [ ] CORS and production-origin configuration are planned before deployment

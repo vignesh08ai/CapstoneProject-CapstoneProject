@@ -16,6 +16,16 @@ The MVP includes:
 
 The selected MVP language scope is English, Tamil, and UK English. Additional Indian languages are deferred, despite the source document's broader "6+" language objective.
 
+The current web prototype includes clearly labeled, fictional demo views for UR-05 through UR-09. These views demonstrate navigation and selected interactions only; they do not satisfy the provider-backed production requirements below. Provider-backed data, account persistence, official rankings, editorial CMS, and notification delivery remain unimplemented.
+
+| Requirement | Current demo route | Prototype behavior | Not implemented in demo |
+|---|---|---|---|
+| UR-05 Series Hub | `/series`, `/series/{seriesId}` | Fictional fixtures, squads, completed results, standings, and calculated NRR | Provider-backed fixtures, competition-rule verification, live standings |
+| UR-06 Profiles | `/profiles` | Client-side player/team search, fictional recent form and Test/ODI/T20I sample stats | Provider-backed career statistics, complete profile detail pages |
+| UR-07 Rankings and records | `/rankings` | Client-side category/format filters, fictional team/player rankings and records | Official/current rankings and source attribution |
+| UR-08 Editorial | `/news` | Client-side category filters and fictional article summaries | CMS, full article details, real reporting, media publishing |
+| UR-09 Alerts | `/alerts` | Team/match/event controls and session-only confirmation | Authentication, saved preferences, push registration, actual delivery |
+
 ## 3. Terms
 
 - **Live match:** A match whose state is currently being updated by an authorized cricket data feed.
@@ -100,6 +110,19 @@ The selected MVP language scope is English, Tamil, and UK English. Additional In
 
 - A team fixture or squad can be selected from the series page.
 - Points and NRR values reconcile with the underlying match results.
+- NRR is calculated as the aggregate runs-per-over scored minus aggregate runs-per-over conceded for eligible completed matches.
+- Live and upcoming fixtures do not affect standings until a result is final.
+- For an innings all out before the quota, the competition rule for overs faced/bowled is applied; provider or governing-body rules take precedence.
+- Missing or incomplete innings data is not treated as a valid zero.
+
+**Demo prototype criteria**
+
+- `/series` lists the available demo series and links to a dedicated detail page.
+- Each demo detail page displays fixtures, participating squads, and a points table.
+- Demo standings are derived from completed demo fixture results; the live demo fixture is excluded.
+- The displayed NRR values are computed from the sample innings data, and an all-out sample innings uses the configured innings quota.
+- Unknown demo series identifiers return a not-found page.
+- All fixture, squad, table, and NRR content is visibly identified as simulated and is not represented as official or current.
 
 ### FR-06: Player and Team Profiles
 
@@ -112,6 +135,13 @@ The selected MVP language scope is English, Tamil, and UK English. Additional In
 
 - Search results lead to a profile with no broken or placeholder-only identity fields.
 - Format tabs show only data for the selected format.
+
+**Demo prototype criteria**
+
+- `/profiles` supports case-insensitive search over the demo profile name, role, and team/region.
+- Users can filter results to players or teams; an unmatched query shows a clear empty state.
+- Demo player cards show sample averages and recent form for Test, ODI, and T20I.
+- Sample profiles are fictional and are not represented as verified career records.
 
 ### FR-07: Official Rankings and Records Explorer
 
@@ -126,6 +156,12 @@ The selected MVP language scope is English, Tamil, and UK English. Additional In
 - Filters produce the correct supported ranking category and format.
 - Historical records identify the match, series, player or team, and value.
 
+**Demo prototype criteria**
+
+- `/rankings` filters sample player rankings by format and batting, bowling, or all-rounder category.
+- The page shows a separate sample team ranking table and sample historical records.
+- All ratings, rank movements, and records are explicitly described as simulated rather than official/current ICC data.
+
 ### FR-08: Cricket News and Editorial Feed
 
 - The system shall provide categorized news, previews, pitch reports, interviews, match reports, and expert analysis.
@@ -138,6 +174,11 @@ The selected MVP language scope is English, Tamil, and UK English. Additional In
 
 - Articles open from the feed and retain the selected category and article metadata.
 - Invalid, unpublished, or removed articles do not appear in public feeds.
+
+**Demo prototype criteria**
+
+- `/news` filters fictional article summaries by News, Match Preview, Pitch Report, and Analysis categories.
+- The page labels the content as fictional; it does not imply real reporting or provide a production CMS/article workflow.
 
 ### FR-09: Granular Match Alerts and Notifications
 
@@ -152,6 +193,12 @@ The selected MVP language scope is English, Tamil, and UK English. Additional In
 
 - A subscribed event produces no more than one notification for the associated event.
 - An unsubscribed or deleted preference immediately suppresses future matching alerts.
+
+**Demo prototype criteria**
+
+- `/alerts` exposes team, match, and event-type controls for match start, toss, wickets, 50s, 100s, and result.
+- Users can change selections and receive a session-only confirmation after saving.
+- The UI explicitly states that no account is authenticated, no preference is persisted, and no notification is sent.
 
 ### FR-10: Lightweight, Low-Latency Mobile-First UI
 

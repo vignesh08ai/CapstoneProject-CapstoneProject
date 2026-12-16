@@ -62,6 +62,90 @@ const profiles: Profile[] = [
     ],
     form: "2 wins in the last 3 demo matches",
   },
+  {
+    name: "Mira Sen",
+    kind: "Player",
+    role: "Wicketkeeper-batter",
+    region: "Jaipur Falcons",
+    stats: [
+      { format: "Test", average: "38.4", matches: 9, recent: "45, 72, 19" },
+      { format: "ODI", average: "43.1", matches: 31, recent: "68, 27, 91" },
+      { format: "T20I", average: "32.8", matches: 40, recent: "54, 16, 38" },
+    ],
+    form: "Reliable middle-order contributions",
+  },
+  {
+    name: "Ishan Verma",
+    kind: "Player",
+    role: "Fast bowler",
+    region: "Kochi Tides",
+    stats: [
+      { format: "Test", average: "24.6", matches: 14, recent: "3/58, 2/41, 4/66" },
+      { format: "ODI", average: "22.9", matches: 37, recent: "2/39, 3/47, 1/52" },
+      { format: "T20I", average: "19.7", matches: 28, recent: "2/24, 1/31, 3/18" },
+    ],
+    form: "Consistent wicket-taking spells",
+  },
+  {
+    name: "Tara Kulkarni",
+    kind: "Player",
+    role: "Spin bowler",
+    region: "Deccan Comets",
+    stats: [
+      { format: "Test", average: "27.3", matches: 7, recent: "2/63, 3/48, 1/37" },
+      { format: "ODI", average: "21.8", matches: 26, recent: "3/36, 2/44, 2/29" },
+      { format: "T20I", average: "18.4", matches: 35, recent: "1/22, 4/17, 2/26" },
+    ],
+    form: "Strong control through the middle overs",
+  },
+  {
+    name: "Neil D'Souza",
+    kind: "Player",
+    role: "Opening batter",
+    region: "Kochi Tides",
+    stats: [
+      { format: "Test", average: "40.1", matches: 16, recent: "63, 8, 74" },
+      { format: "ODI", average: "45.6", matches: 34, recent: "102, 39, 57" },
+      { format: "T20I", average: "30.2", matches: 41, recent: "41, 22, 66" },
+    ],
+    form: "Positive starts in recent innings",
+  },
+  {
+    name: "Jaipur Falcons",
+    kind: "Team",
+    role: "Franchise team",
+    region: "Demo T20 League",
+    stats: [
+      { format: "Test", average: "—", matches: 0, recent: "No demo matches" },
+      { format: "ODI", average: "—", matches: 0, recent: "No demo matches" },
+      { format: "T20I", average: "—", matches: 0, recent: "W, L, W" },
+    ],
+    form: "2 wins in the last 3 demo matches",
+  },
+  {
+    name: "Kochi Tides",
+    kind: "Team",
+    role: "Franchise team",
+    region: "Demo T20 League",
+    stats: [
+      { format: "Test", average: "—", matches: 0, recent: "No demo matches" },
+      { format: "ODI", average: "—", matches: 0, recent: "No demo matches" },
+      { format: "T20I", average: "—", matches: 0, recent: "W, W, L" },
+    ],
+    form: "2 wins in the last 3 demo matches",
+  },
+  {
+    name: "Deccan Comets",
+    kind: "Team",
+    role: "Franchise team",
+    region: "Demo T20 League",
+    stats: [
+      { format: "Test", average: "—", matches: 0, recent: "No demo matches" },
+      { format: "ODI", average: "—", matches: 0, recent: "No demo matches" },
+      { format: "T20I", average: "—", matches: 0, recent: "L, W, L" },
+    ],
+    form: "1 win in the last 3 demo matches",
+  },
 ];
 
 export default function ProfilesPage() {

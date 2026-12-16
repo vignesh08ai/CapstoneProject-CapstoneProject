@@ -175,6 +175,36 @@ Replay, stale events, notification races, provider failures, and latency need ex
 
 **Status:** Agreed
 
+### DR-15 — Demo Views Must Not Be Mistaken for Production Requirements
+
+**Severity:** High
+
+The web prototype now exposes routes for series, profiles, rankings, editorial content, and alerts, but uses fictional in-memory data. These routes demonstrate navigation and selected interactions; they do not satisfy the provider-backed data, official ranking, CMS, account persistence, or notification-delivery requirements.
+
+**Decision:** Keep the simulated-data banner visible on every demo route. Document each route's simulated behavior and production gaps in requirements, architecture, code review, and verification documents. Do not describe the demo as fulfilling the production user stories.
+
+**Status:** Agreed
+
+### DR-16 — Demo Net Run Rate Rules Need Explicit Boundaries
+
+**Severity:** Medium
+
+NRR is competition-specific; using a generic formula or treating partial data as final could produce misleading standings.
+
+**Decision:** The demo calculates NRR only from completed fixtures with supplied innings. It uses full quota overs for all-out innings and 2 points for wins, 1 for ties/no-results as illustrative demo rules. Production calculations must use the governing competition rules, authoritative result state, and provider data.
+
+**Status:** Agreed for prototype; production rule configuration remains required
+
+### DR-17 — Alert Preferences Are Not Persisted or Delivered
+
+**Severity:** High
+
+The new alert screen lets a visitor select preferences but has no identity, persistence, consent storage, queue, deduplication, or push integration.
+
+**Decision:** Label the UI as demo-only; save confirmation is page-session state only and must explicitly say no notification was sent. Production UR-09 remains blocked on identity, preference persistence, provider events, delivery deduplication, and push provider decisions.
+
+**Status:** Agreed
+
 ## 4. Agreed Design Decisions
 
 | ID | Decision |
@@ -191,6 +221,9 @@ Replay, stale events, notification races, provider failures, and latency need ex
 | DD-10 | Deploy application and critical data tiers across at least two availability zones. |
 | DD-11 | Provider selection and licensing is an implementation blocker. |
 | DD-12 | Do not provision OpenSearch for initial implementation unless PostgreSQL search fails the accepted load or quality threshold. |
+| DD-13 | UR-05 through UR-09 demo routes use fictional frontend data and local state only; they are prototypes, not production requirement fulfillment. |
+| DD-14 | Demo series standings include completed fixtures only and use illustrative win/tie points and all-out quota rules. Production NRR and points must follow each governing competition. |
+| DD-15 | Demo alert controls never persist an account preference or send a notification. |
 
 ## 5. Remaining Open Questions
 
@@ -203,7 +236,7 @@ Replay, stale events, notification races, provider failures, and latency need ex
 
 ## 6. Production Readiness Gate
 
-Production implementation should not begin until:
+Production feature implementation or deployment should not proceed until:
 
 - DR-12 has an approved provider and license decision.
 - Identity and payment providers are selected.
@@ -211,3 +244,6 @@ Production implementation should not begin until:
 - Provider fixture and replay contracts exist.
 - Notification unsubscribe-race tests pass.
 - A load test demonstrates P95 live delivery within 5 seconds.
+- Demo data has been replaced by approved provider/CMS data for any route claimed as production-ready.
+- Official ranking sources and governing competition NRR/points rules are verified.
+- UR-09 has real authenticated preference persistence, consent handling, deduplicated delivery, and push integration.

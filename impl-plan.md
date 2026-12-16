@@ -10,8 +10,18 @@ Foundation scaffold implementation is complete as of this plan update:
 - Initial Prisma data model with match-event and notification delivery records
 - Monorepo scripts and GitHub Actions CI
 - Local environment template
+- Frontend-only demo routes for series, profiles, rankings/records, editorial, and alert preferences
+- Static demo series fixtures/squads and derived standings/NRR calculation
 
-The foundation does not implement provider ingestion, authentication, payment entitlement, notification delivery, or live SSE because those tasks remain blocked by the external decisions recorded in `design-review.md`.
+These routes use fictional in-memory data. They do not implement provider ingestion, authentication, payment entitlement, persistent alert preferences, notification delivery, or live SSE. Production tasks remain blocked by external decisions recorded in `design-review.md`.
+
+| Requirement | Demo progress | Production work still required |
+|---|---|---|
+| UR-05 Series Hub | Hub/detail routes, sample fixtures/squads, completed-result standings, NRR calculation | Provider data, rule-specific NRR/points, reconciliation, live standings |
+| UR-06 Profiles | Local search and sample Test/ODI/T20I profile cards | Provider-backed statistics, full profile details, attribution/freshness |
+| UR-07 Rankings/records | Client-side format/category filters, sample team/player tables and records | Official ranking sources, update ingestion, verified records and attribution |
+| UR-08 Editorial | Category-filtered fictional story summaries | CMS, real publication workflow, full article/media delivery |
+| UR-09 Alerts | Team/match/event controls and page-session save message | Authentication, persistent preferences, consent, deduplication, push delivery |
 
 ## 1. Plan Basis
 

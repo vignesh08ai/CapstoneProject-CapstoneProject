@@ -16,6 +16,40 @@ The recommended MVP is a modular monolith with separate live-ingestion and live-
 
 Agreed decisions and remaining risks are recorded in [design-review.md](./design-review.md).
 
+## 1.1 Current Demo Prototype
+
+The current frontend demonstrates UR-05 through UR-09 using fictional data and browser-local interactions. This prototype is separate from the target provider-backed architecture below: the demo routes do not call production domain APIs, persist records, or send notifications.
+
+| Route | Demonstrated capability | Current data/interaction source |
+|---|---|---|
+| `/series` and `/series/{seriesId}` | Series directory, fixtures, squads, standings, NRR | Static fictional series records and deterministic frontend calculation |
+| `/profiles` | Searchable player/team profile cards and format statistics | In-memory fictional profiles; client-side filtering |
+| `/rankings` | Player/team ranking tables, format/category filters, records | In-memory fictional ranking and record data |
+| `/news` | Category-filtered news, preview, pitch report, and analysis feed | In-memory fictional editorial summaries |
+| `/alerts` | Team/match/event preference controls | React page state for the current page session only |
+
+```mermaid
+flowchart LR
+    browser["Browser"]
+    next["Next.js demo routes"]
+    series["Static demo-series data\nFixtures / squads / results"]
+    profiles["Static demo profiles"]
+    rankings["Static rankings / records"]
+    articles["Static article summaries"]
+    alertState["Page-local alert state"]
+    notice["Persistent simulated-data notice"]
+
+    browser --> next
+    next --> series
+    next --> profiles
+    next --> rankings
+    next --> articles
+    next --> alertState
+    next --> notice
+```
+
+The demo has no provider, CMS, identity, persistence, or push integration. Series standings use only completed sample fixtures. NRR is calculated as aggregate runs scored per eligible over minus aggregate runs conceded per eligible over; an all-out innings uses the configured quota for this demonstration. Production NRR must use the governing competition rules and authoritative data. Demo ratings, standings, records, scores, news, and alert confirmations must never be shown as official, live, or persisted.
+
 ## 2. Component Diagram
 
 ```mermaid
@@ -92,15 +126,15 @@ flowchart LR
 
 | Component | Responsibility |
 |---|---|
-| Web application | Renders responsive pages, localization, dark mode, live score streams, accounts, and accessible controls. |
+| Web application | Target: renders responsive pages, localization, dark mode, live score streams, accounts, and accessible controls. Current demo: provides static/sample dashboard, series, profiles, rankings, news, and page-session alert routes. |
 | CDN and edge cache | Serves static assets and caches public low-volatility pages near users. |
 | API gateway | Performs TLS termination, routing, rate limiting, authentication verification, and API observability. |
 | Identity and accounts | Provides authentication, sessions, authorization, account deletion, and personal-data lifecycle. |
-| Cricket domain API | Exposes fixtures, matches, scorecards, commentary, series, points tables, and match details. |
-| Profiles, rankings and records | Searches profiles and filters player/team rankings and historical records. |
-| Editorial and media | Publishes articles, categories, media metadata, previews, reports, and interviews. |
+| Cricket domain API | Target: exposes fixtures, matches, scorecards, commentary, series, points tables, and match details. Current demo: these pages use static fictional fixtures and results, not this API. |
+| Profiles, rankings and records | Target: searches provider-backed profiles and filters player/team rankings and historical records. Current demo: client-side search and filters over fictional sample data. |
+| Editorial and media | Target: publishes articles, categories, media metadata, previews, reports, and interviews. Current demo: category-filtered fictional summaries without CMS publishing. |
 | Subscription and entitlements | Maintains Free/Paid tiers, renewals, cancellations, and ad-free authorization. |
-| Alert preferences | Stores team, match, and event subscriptions and rejects unauthorized preference changes. |
+| Alert preferences | Target: stores authenticated team, match, and event subscriptions and rejects unauthorized preference changes. Current demo: in-memory page state only; no account persistence or sends. |
 | Live data ingestion | Connects to providers, polls or consumes streams, validates provider health, and detects stale feeds. |
 | Event normalizer | Maps schemas, normalizes UTC timestamps, validates values, applies provider priority, and de-duplicates events. |
 | Live delivery | Streams changed match snapshots to clients using SSE first, with WebSocket support if interactive features require it. |
@@ -176,6 +210,8 @@ The system records provider, received, normalized, and delivered timestamps to m
 4. The web application converts displayed times to the browser or device timezone.
 5. NRR and standings are calculated or validated from match results using competition rules.
 
+The target production flow uses authoritative competition rules and a provider-backed source. In the current prototype, `/series` links to generated static detail routes. The series data is held in `apps/web/app/lib/demo-series.ts`; standings are derived from completed demo fixtures, excluding live and upcoming fixtures. The helper uses full quota overs for all-out innings and demo points of 2 for a win and 1 for a tie/no-result. These rules are illustrative only and must be replaced/configured by each competition's official rules before production.
+
 ### 5.3 Profile, Ranking and Editorial Data
 
 1. Periodic jobs ingest profiles, rankings, records, and published editorial content.
@@ -183,6 +219,8 @@ The system records provider, received, normalized, and delivered timestamps to m
 3. Search documents are synchronized to the search service.
 4. Public editorial records are published only when they have an active published state.
 5. The CDN caches public pages and media.
+
+In the current prototype, `/profiles`, `/rankings`, and `/news` read fictional arrays bundled with their route modules. Search and category/format filters run in browser state; no provider, search index, CMS, or persistent editorial store is called.
 
 ### 5.4 Account, Subscription and Alerts
 
@@ -193,6 +231,16 @@ The system records provider, received, normalized, and delivered timestamps to m
 5. Verification failure defaults the user to the Free tier.
 
 OIDC is used only for identity. A client-supplied tier is never accepted as authoritative. Notification workers read a server-committed preference version or cancellation tombstone so successful unsubscribe operations supersede stale notification snapshots.
+
+The `/alerts` demo route is not this production flow. It lets a visitor select a demo team, match, and event types and displays a page-session confirmation only. It does not authenticate, persist, subscribe, or send.
+
+### 5.5 Current Demo Page Flow
+
+1. The browser requests the Next.js route.
+2. Static demo records are rendered into the page.
+3. Profile search, ranking/news filters, and alert controls update local component state.
+4. The shared demo notice identifies all sample content as simulated.
+5. Unknown series slugs resolve to a not-found page.
 
 ## 6. Deployment View
 
@@ -308,15 +356,17 @@ Versioned public API groups include:
 
 Provider and payment events remain internal and are not exposed directly to browser clients.
 
+These are recommended production API boundaries, not endpoints currently implemented for the demo routes. Current UR-05 through UR-09 prototypes are frontend-only, apart from the foundation health/liveness API.
+
 ## 12. Requirements Traceability
 
 | Requirements | Architectural Support |
 |---|---|
 | FR-01 / FR-02 | Provider ingestion, normalizer, Redis snapshots, event bus, and SSE/WebSocket delivery |
-| FR-03 / FR-04 / FR-05 | Cricket domain API, PostgreSQL, Redis, CDN cache, and series aggregation |
-| FR-06 / FR-07 | PostgreSQL, search, stable identities, and provider metadata |
-| FR-08 | CMS, editorial service, object storage, CDN, and publication-state checks |
-| FR-09 | Identity, alert preferences, notification worker, FCM, and APNs |
+| FR-03 / FR-04 / FR-05 | Target: Cricket domain API, PostgreSQL, Redis, CDN cache, and series aggregation. Demo: static series fixtures/squads/results and client pages with derived standings/NRR. |
+| FR-06 / FR-07 | Target: PostgreSQL, search, stable identities, and provider metadata. Demo: local fictional profile/ranking arrays with browser-side filters. |
+| FR-08 | Target: CMS, editorial service, object storage, CDN, and publication-state checks. Demo: fictional category-filtered article summaries. |
+| FR-09 | Target: Identity, persistent alert preferences, notification worker, FCM, and APNs. Demo: session-only preference controls; no delivery. |
 | FR-10 | Next.js, CDN, responsive UI, localization bundles, and caches |
 | Subscription requirements | Identity, subscription service, payment webhooks, and server-side entitlements |
 | NFR-01 / NFR-02 | Independent live cluster, caching, event buffering, and horizontal scaling |

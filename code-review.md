@@ -13,7 +13,7 @@ The review covered the API and web scaffold, infrastructure configuration, CI, P
 
 ## Review Summary
 
-The foundation is buildable and the API unit tests pass. Four release risks identified by the review required code or configuration changes:
+The foundation and the current frontend demo routes build successfully. The API tests cover health behavior; frontend routes are statically generated and have been checked for expected content and not-found behavior. The peer review found four infrastructure/runtime risks that required code or configuration changes:
 
 1. Redpanda external and internal Kafka listeners
 2. Prisma migration validation in CI and setup
@@ -87,17 +87,21 @@ The following items are intentionally outside the foundation implementation scop
 - Provider and normalized live-event behavior are blocked by provider selection.
 - OIDC and payment providers are blocked by vendor decisions.
 - Notification delivery and entitlement logic are blocked until account and billing contracts exist.
+- UR-05 through UR-08 frontend routes show fictional in-memory demo content only. They are not connected to authoritative feeds, rankings, a CMS, or persistent profile/search services.
+- UR-09 controls update page-session state only; no authenticated preference is stored and no notification is delivered.
+- Demo NRR uses completed sample fixtures, 2 points per win, 1 per tie/no-result, and full quota overs for all-out innings. These are illustrative and must not replace competition-specific production rules.
 - Multi-AZ infrastructure and restore drills require deployed infrastructure.
 - Real 4G/5G load and P95 latency testing cannot be performed on the foundation scaffold.
 
 ## Validation Performed
 
 - API and web TypeScript checks: passed
-- API unit tests: 2 passed
+- API unit and HTTP integration tests: 6 passed
 - API build: passed
-- Web production build: passed
+- Web production build, including `/series`, `/profiles`, `/rankings`, `/news`, and `/alerts`: passed
 - Prisma schema validation: passed
-- API `/api/live` and `/api/health` behavior: unit tested
+- API `/api/live` and `/api/health` behavior: unit and HTTP integration tested
+- Demo route content and unknown-series not-found behavior: checked locally
 - Docker Compose runtime validation: not possible because Docker is unavailable in the current environment
 
 ## PR Readiness
@@ -108,10 +112,10 @@ The foundation is suitable for a PR if the PR scope explicitly excludes live sco
 
 | Review Area | Evaluation | Notes |
 |---|---|---|
-| Correctness | Partially meets foundation scope | The API health, liveness, web shell, infrastructure wiring, and initial schema are implemented. Live match, schedule, profile, ranking, editorial, account, alert, and subscription behavior are intentionally not implemented and remain blocked by the plan. |
-| Security | Pass for current scope; hardening required | `.env`, private environment files, dependencies, build output, and logs are excluded or not introduced in source. `.env.example` contains placeholders and local-only Compose credentials only. No user-input endpoints exist yet. CORS and infrastructure configuration still require production origin and secret validation. |
-| Error Handling | Needs more coverage | The readiness endpoint gracefully reports dependency failures and liveness remains independent. Missing-file/repository behavior is not applicable to the current foundation. API 404 behavior and user/API validation cases must be added before feature endpoints. |
-| Test Coverage | Partial | Tests cover successful readiness and liveness plus Redis readiness degradation. Missing-field, 404, and provider-failure tests will only be applicable after domain endpoints and provider adapters exist. |
+| Correctness | Prototype only for UR-05–UR-09 | Demo pages provide simulated series, profile, ranking, news, and alert interactions. They do not fulfill the provider-backed production stories. |
+| Security | Pass for current demo scope; production hardening required | Secrets remain excluded. Search and filters run locally; alerts accept only browser-local select/checkbox values and do not call a server. Real account authorization, input validation, CORS origin controls, and provider/payment security remain future work. |
+| Error Handling | Partial | API readiness reports dependency failures and liveness is independent. Unknown series slugs return 404. Provider failures, missing provider fields, and backend domain errors are not implemented. |
+| Test Coverage | Partial | API unit/integration suites cover health and 404; route smoke checks cover content. Browser interaction, NRR boundary cases, missing provider fields, and real alert-delivery races are not covered by automated UI tests. |
 | Code Clarity | Pass | Controller, provider, health, liveness, and infrastructure names are descriptive and the current flow is easy to follow. |
 | DRY Principle | Pass for current size | Infrastructure checks are small and intentionally separate. When domain APIs are added, shared validation, error, pagination, and provider-adapter helpers should be extracted rather than duplicated. |
 | Dependency Safety | Blocked / findings remain | `npm audit --omit=dev` reports 6 vulnerabilities: 5 high and 1 moderate. Affected direct areas include Next/PostCSS and Prisma deepmerge/effect dependencies. No broad `npm audit fix --force` was applied because it proposes breaking Next and Prisma upgrades. |
@@ -121,3 +125,4 @@ The foundation is suitable for a PR if the PR scope explicitly excludes live sco
 - Direct installed versions include Next 15.5.29 and Prisma 6.19.3.
 - Known advisories require major-upgrade evaluation: Next 16.5.1 and Prisma 7.10.1 are suggested by audit, but neither upgrade was applied without compatibility testing.
 - The foundation test suite now also verifies Redis degradation through the readiness endpoint.
+- UR-05 through UR-09 demo behavior and production gaps are summarized above and in [requirements.md](./requirements.md).

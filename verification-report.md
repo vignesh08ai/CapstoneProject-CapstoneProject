@@ -9,6 +9,8 @@ This report verifies:
 - API and web builds
 - API and web lint/type-checks
 - Prisma schema validity
+- Next.js demo route generation and content
+- Demo series NRR output and invalid series handling
 - Required output documents
 - Document structure and unresolved placeholders
 - Production dependency advisories
@@ -18,12 +20,15 @@ This report verifies:
 | Check | Result | Evidence |
 |---|---|---|
 | API/web lint and TypeScript checks | PASS | Both workspaces completed with no reported errors |
-| Unit tests | PASS | 1 unit suite passed |
-| HTTP integration tests | PASS | 3 HTTP checks passed |
-| Total tests | PASS | 6 tests passed across 2 suites |
+| API unit tests | PASS | 3 health/liveness/degraded-readiness tests passed |
+| HTTP integration tests | PASS | 3 HTTP checks passed, including 404 |
+| Total automated tests | PASS | 6 tests passed across 2 suites |
 | API build | PASS | TypeScript compilation completed |
 | Web production build | PASS | Next.js generated all routes successfully |
 | Prisma schema | PASS | Prisma reported the schema as valid |
+| Demo route build | PASS | Static routes generated for `/series`, both series details, `/profiles`, `/rankings`, `/news`, and `/alerts` |
+| Demo route smoke checks | PASS | Main demo routes returned HTTP 200; unknown series slug returned HTTP 404 |
+| Demo NRR output | PASS | T20 sample table rendered +0.25, +0.20, -0.24, and -0.21 from sample completed results |
 | Docker migration/runtime | NOT RUN | Docker is unavailable in the verification environment |
 | Production dependency audit | FAIL / BLOCKED | 6 advisories: 5 high and 1 moderate |
 
@@ -41,16 +46,29 @@ This report verifies:
 - `/api/health` returns HTTP 200 with dependency state
 - Unknown `/api/*` route returns HTTP 404
 
+### Frontend Route Smoke Checks
+
+- `/series` and `/series/demo-t20-cup` return HTTP 200 and show fixtures, squads, and standings.
+- `/series/demo-one-day-series` returns HTTP 200 and includes an all-out quota example.
+- `/series/no-such-series` returns HTTP 404.
+- `/profiles`, `/rankings`, `/news`, and `/alerts` return HTTP 200 and contain the expected sample content.
+- Demo alert preferences are only page-session state; no delivery was observed or expected.
+
+These are route/content smoke checks, not browser automation of interactions or a live provider integration test.
+
 ## Document Quality Verification
 
 | Document | Lines | Headings | Quality Result |
 |---|---:|---:|---|
-| `requirements.md` | 264 | 30 | PASS; functional/non-functional sections and validation checklist present |
-| `architecture.md` | 326 | 17 | PASS; component, deployment, technology, data-flow, and traceability sections present |
-| `design-review.md` | 213 | 21 | PASS; findings, decisions, open questions, and production gate present |
-| `impl-plan.md` | 187 | 16 | PASS; priority, dependencies, blocked tasks, phases, and milestones present |
-| `code-review.md` | 123 | 13 | PASS; findings, validation, checklist, and dependency notes present |
-| `README.md` | 52 | 4 | PASS; setup, validation, and local run instructions present |
+| `requirements.md` | 311 | 30 | PASS; UR-05–UR-09 product criteria are separated from implemented demo criteria |
+| `architecture.md` | 376 | 19 | PASS; target architecture is separated from current frontend demo flows |
+| `design-review.md` | 249 | 24 | PASS; demo limitations and production gates are explicit |
+| `impl-plan.md` | 197 | 16 | PASS; demo UI progress is distinguished from blocked backend work |
+| `code-review.md` | 128 | 13 | PASS; peer-review conclusions reflect added demo routes and remaining scope |
+| `verification-report.md` | 111 | 11 | PASS; this verification report records current code and document checks |
+| `PR_DESCRIPTION.md` | 91 | 6 | PASS; PR scope, limitations, and reviewer checklist distinguish demos from production |
+| `README.md` | 56 | 4 | PASS; demo routes and simulated-data limits are documented |
+| `CHANGELOG.md` | 31 | 5 | PASS; added demo route work is recorded |
 
 Relative document links resolve within the repository. No `TODO`, `TBD`, `FIXME`, `PLACEHOLDER`, or lorem-ipsum text was found in the five primary deliverables.
 
@@ -83,11 +101,11 @@ These limitations correspond to external infrastructure or implementation tasks 
 
 ## Overall Result
 
-The foundation code and output documents pass the executable local verification suite.
+The foundation code, added demo routes, and output documents pass the executable local verification suite. UR-05 through UR-09 are represented by prototypes only; they are not production-complete.
 
 The repository is not production-ready until:
 
 1. The dependency advisories are remediated through tested upgrades or accepted mitigations.
 2. Docker infrastructure and Prisma migration deployment are validated.
 3. The provider, identity, payment, and notification decisions are approved.
-4. Live, scheduling, profile, ranking, editorial, account, and subscription implementation gates are completed.
+4. Live, schedule, profile, ranking, editorial, account, and subscription production implementation gates are completed. Current demo content is replaced with approved, authoritative data and persistent service behavior.
